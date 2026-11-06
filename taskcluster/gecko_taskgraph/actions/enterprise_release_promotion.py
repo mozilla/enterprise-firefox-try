@@ -59,7 +59,9 @@ register_callback_action(
                 "title": "Optional: revision to promote",
                 "description": (
                     "Optional: the revision to promote. Defaults to the "
-                    "revision this action was triggered from."
+                    "revision this action was triggered from. For Thunderbird, "
+                    "a revision of this repository, which pins the Thunderbird "
+                    "one."
                 ),
             },
             "previous_graph_ids": {
