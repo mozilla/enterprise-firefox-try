@@ -1,0 +1,12 @@
+{
+    "parameters": {
+        "base_rev": "8b00d3dc3c29c06a12dc1a162ffe91f5096edd1e",
+        "optimize_target_tasks": true,
+        "release_type": "release",
+        "target_tasks_method": "staging_release_builds",
+        "try_task_config": {
+            "disable-pgo": true
+        }
+    },
+    "version": 2
+}
