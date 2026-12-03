@@ -1,0 +1,14 @@
+{
+    "parameters": {
+        "app_version": "163.0",
+        "base_rev": "f1f4aa897daf7b40720b2ee05355f2b9ed1afec1",
+        "optimize_target_tasks": true,
+        "release_type": "release",
+        "target_tasks_method": "staging_release_builds",
+        "try_task_config": {
+            "disable-pgo": true
+        },
+        "version": "163.0"
+    },
+    "version": 2
+}
