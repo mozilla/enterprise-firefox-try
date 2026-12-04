@@ -3784,6 +3784,8 @@ static constexpr uint32_t kLocalCopyPreviewGraphemes = 8;
 // preview, so that large copies are cheap. Very long runs of whitespace only
 // shorten the preview.
 static constexpr uint32_t kLocalCopyPreviewScanLimit = 1024;
+// U+2026 HORIZONTAL ELLIPSIS, appended to a preview that was cut short.
+static constexpr char16_t kHorizontalEllipsis = 0x2026;
 
 // The start of aTransferable's text/plain flavor, with runs of whitespace
 // collapsed, for the user to recognize a copy by in the DLP panel.
@@ -3821,7 +3823,7 @@ static void GetLocalCopyPreviewText(nsITransferable* aTransferable,
   }
   aPreview = Substring(text, 0, end);
   if (end < text.Length()) {
-    aPreview.Append(char16_t(0x2026));
+    aPreview.Append(kHorizontalEllipsis);
   }
 }
 
