@@ -10,6 +10,7 @@
 #include "base/process_util.h"
 #include "GMPUtils.h"  // ToHexString
 #include "MainThreadUtils.h"
+#include "mozilla/AppShutdown.h"
 #include "mozilla/AutoRestore.h"
 #include "mozilla/Components.h"
 #include "mozilla/dom/BrowserParent.h"
@@ -1375,9 +1376,12 @@ NS_IMETHODIMP ContentAnalysis::SendCancelToAgent(
 RefPtr<ContentAnalysis> ContentAnalysis::GetContentAnalysisFromService() {
   RefPtr<ContentAnalysis> contentAnalysisService =
       mozilla::components::nsIContentAnalysis::Service();
-  if (!contentAnalysisService && sInstance) {
+  if (!contentAnalysisService && sInstance &&
+      !AppShutdown::IsInOrBeyond(ShutdownPhase::XPCOMShutdown)) {
     // The registration is overridden (by a test mock); the instance itself
-    // is still the one holding the state callers here need.
+    // is still the one holding the state callers here need. Getting the
+    // mock itself to tell this apart from shutdown is not an option, since
+    // this may run off the main thread and the mock is a JS object.
     contentAnalysisService = sInstance;
   }
   return contentAnalysisService;

@@ -496,7 +496,8 @@ class ContentAnalysis final : public nsIContentAnalysis,
 
   // The one instance, for GetContentAnalysisFromService() when the component
   // registration has been overridden (tests mock the service with a JS object
-  // that cannot stand in for this class).
+  // that cannot stand in for this class). Not used once XPCOM shutdown has
+  // started, so a null result there still means we are shutting down.
   static ContentAnalysis* sInstance;
 
   // The agent may respond to actions that we have canceled and we need to
