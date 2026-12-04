@@ -379,12 +379,11 @@ function applyContentAnalysisConfig(caParam) {
     }
     // The pref only exists in Enterprise builds.
     if (AppConstants.MOZ_ENTERPRISE) {
-      let value = true;
-      let point = caParam.InterceptionPoints.ClipboardCopy;
-      if (point && "KeepBlockedDataForSamePage" in point) {
-        value = !!point.KeepBlockedDataForSamePage;
-      }
-      lazy.PoliciesUtils.setAndLockPref(KEEP_BLOCKED_DATA_PREF, value);
+      lazy.PoliciesUtils.setAndLockPref(
+        KEEP_BLOCKED_DATA_PREF,
+        caParam.InterceptionPoints.ClipboardCopy?.KeepBlockedDataForSamePage ??
+          true
+      );
     }
   } else {
     for (let [, suffix] of CA_INTERCEPTION_POINTS) {
