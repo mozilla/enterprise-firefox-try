@@ -22,14 +22,13 @@
 #include "mozilla/dom/Promise.h"
 #include "mozilla/dom/ScriptSettings.h"
 #include "mozilla/dom/WindowGlobalParent.h"
+#include "mozilla/intl/Segmenter.h"
 #include "mozilla/Logging.h"
 #include "mozilla/ScopeExit.h"
 #include "mozilla/Services.h"
 #include "mozilla/SpinEventLoopUntil.h"
 #include "mozilla/StaticMutex.h"
 #include "mozilla/StaticPrefs_browser.h"
-#include "mozilla/TextUtils.h"
-#include "mozilla/Utf16.h"
 #include "nsAppRunner.h"
 #include "nsBaseClipboard.h"
 #include "nsComponentManagerUtils.h"
@@ -3777,15 +3776,19 @@ ContentAnalysisCallback::ContentAnalysisCallback(
   };
 }
 
-// How much of a locally kept copy's text the DLP panel shows.
-// Note that we don't want to show too much here because the user can copy
-// this text out of the panel.
-static constexpr uint32_t kLocalCopyPreviewCodePoints = 8;
+// How many characters (grapheme clusters) of a locally kept copy's text the
+// DLP panel shows. Note that we don't want to show too much here because the
+// user can copy this text out of the panel.
+static constexpr uint32_t kLocalCopyPreviewGraphemes = 8;
+// How much of the copied text (in UTF-16 code units) to look at for the
+// preview, so that large copies are cheap. Very long runs of whitespace only
+// shorten the preview.
+static constexpr uint32_t kLocalCopyPreviewScanLimit = 1024;
 
 // The start of aTransferable's text/plain flavor, with runs of whitespace
 // collapsed, for the user to recognize a copy by in the DLP panel.
 static void GetLocalCopyPreviewText(nsITransferable* aTransferable,
-                                    uint32_t aMaxCodePoints,
+                                    uint32_t aMaxGraphemes,
                                     nsAString& aPreview) {
   aPreview.Truncate();
   if (!aTransferable) {
@@ -3796,45 +3799,29 @@ static void GetLocalCopyPreviewText(nsITransferable* aTransferable,
           aTransferable->GetTransferData(kTextMime, getter_AddRefs(data)))) {
     return;
   }
-  nsCOMPtr<nsISupportsString> text = do_QueryInterface(data);
-  if (!text) {
+  nsCOMPtr<nsISupportsString> supportsString = do_QueryInterface(data);
+  if (!supportsString) {
     return;
   }
-  nsAutoString full;
-  if (NS_FAILED(text->GetData(full))) {
+  nsAutoString text;
+  if (NS_FAILED(supportsString->GetData(text))) {
     return;
   }
 
-  uint32_t codePoints = 0;
-  bool pendingSpace = false;
-  for (size_t i = 0; i < full.Length(); ++i) {
-    char16_t c = full[i];
-    if (IsAsciiWhitespace(c)) {
-      pendingSpace = !aPreview.IsEmpty();
-      continue;
+  text.Truncate(std::min<size_t>(text.Length(), kLocalCopyPreviewScanLimit));
+  text.CompressWhitespace();
+  intl::GraphemeClusterBreakIteratorUtf16 iter(text);
+  uint32_t end = 0;
+  for (uint32_t i = 0; i < aMaxGraphemes; ++i) {
+    Maybe<uint32_t> next = iter.Next();
+    if (!next) {
+      break;
     }
-    if (pendingSpace) {
-      if (codePoints >= aMaxCodePoints) {
-        aPreview.Append(char16_t(0x2026));
-        return;
-      }
-      // coalesce multiple spaces into one space
-      aPreview.Append(' ');
-      ++codePoints;
-      pendingSpace = false;
-    }
-    if (codePoints >= aMaxCodePoints) {
-      aPreview.Append(char16_t(0x2026));
-      return;
-    }
-    if (IsHighSurrogate(c) && i + 1 < full.Length() &&
-        IsLowSurrogate(full[i + 1])) {
-      aPreview.Append(c);
-      aPreview.Append(full[++i]);
-    } else {
-      aPreview.Append(c);
-    }
-    ++codePoints;
+    end = *next;
+  }
+  aPreview = Substring(text, 0, end);
+  if (end < text.Length()) {
+    aPreview.Append(char16_t(0x2026));
   }
 }
 
@@ -3844,7 +3831,7 @@ ContentAnalysisLocalCopyInfo::ContentAnalysisLocalCopyInfo(
     : mState(aState),
       mSequenceNumber(aSequenceNumber),
       mWarnRequestToken(aWarnRequestToken) {
-  GetLocalCopyPreviewText(aTransferable, kLocalCopyPreviewCodePoints, mPreview);
+  GetLocalCopyPreviewText(aTransferable, kLocalCopyPreviewGraphemes, mPreview);
   if (aSourcePrincipal) {
     nsAutoCString host;
     if (NS_FAILED(aSourcePrincipal->GetHost(host)) || host.IsEmpty()) {

@@ -483,7 +483,7 @@ add_task(async function testLongPreviewIsEllipsized() {
     is(
       Array.from(preview).length,
       9,
-      "the preview is 8 code points plus the ellipsis"
+      "the preview is 8 characters plus the ellipsis"
     );
 
     BrowserTestUtils.removeTab(tab);

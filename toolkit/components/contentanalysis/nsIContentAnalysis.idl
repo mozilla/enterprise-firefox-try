@@ -331,8 +331,8 @@ interface nsIContentAnalysisLocalCopyInfo : nsISupports
   // The clipboard sequence number when the copy was done.
   [infallible] readonly attribute long sequenceNumber;
 
-  // The first few code points of the copy's plain text, or empty if the copy
-  // has no text/plain flavor.
+  // The first few characters (grapheme clusters) of the copy's plain text,
+  // or empty if the copy has no text/plain flavor.
   readonly attribute AString preview;
 
   // Host of the copying page, for display.
