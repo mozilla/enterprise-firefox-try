@@ -3777,6 +3777,11 @@ ContentAnalysisCallback::ContentAnalysisCallback(
   };
 }
 
+// How much of a locally kept copy's text the DLP panel shows.
+// Note that we don't want to show too much here because the user can copy
+// this text out of the panel.
+static constexpr uint32_t kLocalCopyPreviewCodePoints = 8;
+
 // The start of aTransferable's text/plain flavor, with runs of whitespace
 // collapsed, for the user to recognize a copy by in the DLP panel.
 static void GetLocalCopyPreviewText(nsITransferable* aTransferable,

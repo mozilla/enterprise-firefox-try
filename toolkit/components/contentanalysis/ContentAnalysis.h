@@ -68,11 +68,6 @@ class ContentAnalysisDiagnosticInfo final
   bool mIsBuiltInAgent;
 };
 
-// How much of a locally kept copy's text the DLP panel shows.
-// Note that we don't want to show too much here because the user can copy
-// this text out of the panel.
-constexpr uint32_t kLocalCopyPreviewCodePoints = 8;
-
 // What the clipboard cache is keeping for a copying page, for the front end;
 // see nsIContentAnalysis::getLocalClipboardCopyInfo.
 class ContentAnalysisLocalCopyInfo final
