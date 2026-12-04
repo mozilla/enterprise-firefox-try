@@ -1,7 +1,7 @@
 /* Any copyright is dedicated to the Public Domain.
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
-// The local clipboard (keep_blocked_data_for_same_site) only exists in
+// The local clipboard (keep_blocked_data_for_same_site_and_tab) only exists in
 // Enterprise builds. Elsewhere, setting its pref must change nothing: copies
 // still wait for the verdict, nothing is kept for the copying tab, and a
 // blocked copy leaves only the placeholder, even for a paste back into the

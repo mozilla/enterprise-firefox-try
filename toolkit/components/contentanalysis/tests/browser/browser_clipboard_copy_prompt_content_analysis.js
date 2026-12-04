@@ -4,7 +4,7 @@
 // Copying out of an alert()/prompt() dialog. These are chrome documents, so
 // they are exempt from the content analysis check in nsBaseClipboard::SetData
 // and have to opt in via ContentAnalysisUtils -- the same way they already do
-// for paste. What the local clipboard (keep_blocked_data_for_same_site,
+// for paste. What the local clipboard (keep_blocked_data_for_same_site_and_tab,
 // Enterprise builds only) does with such copies is covered by
 // browser_clipboard_copy_local_prompt_content_analysis.js.
 

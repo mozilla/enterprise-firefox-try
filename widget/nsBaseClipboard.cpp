@@ -219,7 +219,7 @@ void UserConfirmationRequest::RejectedCallback(JSContext* aCx,
 bool KeepsCopiesLocally() {
 #ifdef MOZ_ENTERPRISE
   return mozilla::StaticPrefs::
-      browser_contentanalysis_interception_point_clipboard_copy_keep_blocked_data_for_same_site();
+      browser_contentanalysis_interception_point_clipboard_copy_keep_blocked_data_for_same_site_and_tab();
 #else
   return false;
 #endif
@@ -753,8 +753,8 @@ nsresult nsBaseClipboard::SetDataImpl(
   // Whether the copying page waits for the verdict is nsClipboardProxy's
   // decision: it either blocks in a sync IPC call that
   // ClipboardContentAnalysisParent only answers once aCompletion has run, or
-  // (with keep_blocked_data_for_same_site) returns at once and relies on the
-  // copy being kept in the clipboard cache below.
+  // (with keep_blocked_data_for_same_site_and_tab) returns at once and relies
+  // on the copy being kept in the clipboard cache below.
   if (aCheckContentAnalysis &&
       NeedsCopyContentAnalysis(aTransferable, aWhichClipboard,
                                aWindowContext)) {

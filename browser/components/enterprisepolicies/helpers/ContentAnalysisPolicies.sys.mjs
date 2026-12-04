@@ -43,7 +43,7 @@ function caPrefName(suffix) {
 }
 
 const KEEP_BLOCKED_DATA_PREF = caPrefName(
-  "interception_point.clipboard_copy.keep_blocked_data_for_same_site"
+  "interception_point.clipboard_copy.keep_blocked_data_for_same_site_and_tab"
 );
 
 // The default of browser.contentanalysis.wasm_backend_max_content_bytes. Keep

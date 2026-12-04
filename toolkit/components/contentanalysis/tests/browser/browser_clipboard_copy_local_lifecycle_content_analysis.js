@@ -1,7 +1,7 @@
 /* Any copyright is dedicated to the Public Domain.
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
-// The life of a copy on the local clipboard (keep_blocked_data_for_same_site):
+// The life of a copy on the local clipboard (keep_blocked_data_for_same_site_and_tab):
 // it is there for the copying tab from the moment the copy starts, so the page
 // need not wait for the verdict. An allow verdict commits it to the system clipboard,
 // a block or an analysis error keeps it locally behind the placeholder.
@@ -327,7 +327,7 @@ add_task(async function testKeepBlockedDataPrefOff() {
   await withCopyEnabled(
     [
       [
-        "browser.contentanalysis.interception_point.clipboard_copy.keep_blocked_data_for_same_site",
+        "browser.contentanalysis.interception_point.clipboard_copy.keep_blocked_data_for_same_site_and_tab",
         false,
       ],
     ],

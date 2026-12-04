@@ -1,7 +1,7 @@
 /* Any copyright is dedicated to the Public Domain.
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
-// The UI for copies on the local clipboard (keep_blocked_data_for_same_site)
+// The UI for copies on the local clipboard (keep_blocked_data_for_same_site_and_tab)
 // should have no busy, block or warn dialog. Instead, a dot should be shown
 // on the DLP toolbar button while there is something to know about (in every window).
 // The DLP panel should have a preview of the copy and, for a warn verdict, a

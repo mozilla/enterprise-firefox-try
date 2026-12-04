@@ -32,7 +32,7 @@ const WARN_REPLACEMENT_TEXT = PLACEHOLDER_L10N.formatValueSync(
 );
 
 const KEEP_LOCAL_COPY_PREF =
-  "browser.contentanalysis.interception_point.clipboard_copy.keep_blocked_data_for_same_site";
+  "browser.contentanalysis.interception_point.clipboard_copy.keep_blocked_data_for_same_site_and_tab";
 
 // A chrome write with no window context, so it is not analyzed.
 function setClipboardText(clipboardString) {
@@ -80,7 +80,7 @@ function waitForClipboardText(expected) {
 }
 
 // Runs testFn with copy interception on and the local clipboard
-// (keep_blocked_data_for_same_site) as given.
+// (keep_blocked_data_for_same_site_and_tab) as given.
 async function withClipboardCopyPrefs(keepLocalCopy, prefs, testFn) {
   await SpecialPowers.pushPrefEnv({
     set: [

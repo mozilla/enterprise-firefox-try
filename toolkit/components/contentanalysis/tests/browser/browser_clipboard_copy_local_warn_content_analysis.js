@@ -2,7 +2,7 @@
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
 // A warn verdict for a copy on the local clipboard
-// (keep_blocked_data_for_same_site) should not block the page or show a dialog -
+// (keep_blocked_data_for_same_site_and_tab) should not block the page or show a dialog -
 // the warn placeholder goes on the system clipboard, the copying tab keeps
 // pasting the data, and the user answers later (the DLP panel's
 // Release button; here through respondToWarnDialog directly). Allow commits

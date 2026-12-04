@@ -2,7 +2,7 @@
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
 // Who gets to paste a copy that content analysis blocked while the local
-// clipboard (keep_blocked_data_for_same_site) keeps it:
+// clipboard (keep_blocked_data_for_same_site_and_tab) keeps it:
 //  - web content in the copying page on the same site does (frames of it included),
 //    still subject to the paste check
 //  - everything else (other tabs, the same tab once it has navigated away, other

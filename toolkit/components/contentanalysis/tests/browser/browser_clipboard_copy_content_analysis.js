@@ -6,7 +6,7 @@
 // complete by the time execCommand("copy") returns, and that a blocked copy
 // replaces the clipboard contents with a notice.
 //
-// The content process only waits when keep_blocked_data_for_same_site is off,
+// The content process only waits when keep_blocked_data_for_same_site_and_tab is off,
 // so this file pins it off. The asynchronous copy it enables (the local
 // clipboard) is covered by the browser_clipboard_copy_local_*.js files.
 
@@ -734,7 +734,7 @@ add_task(async function testAllowedCopyDoesNotSeedPasteCache() {
 // overwrite the clipboard with stale data. The async clipboard API is the only
 // way a single page can have two copies outstanding here, since the
 // execCommand and keyboard paths block the content process until the verdict
-// is in while keep_blocked_data_for_same_site is off.
+// is in while keep_blocked_data_for_same_site_and_tab is off.
 
 add_task(async function testRacingCopiesLastWriteWins() {
   await withCopyEnabled([], async () => {

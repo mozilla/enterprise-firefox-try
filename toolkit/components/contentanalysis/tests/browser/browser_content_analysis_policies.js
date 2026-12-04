@@ -58,7 +58,7 @@ const kInterceptionPointsPlainTextOnly = [
   "drag_and_drop",
 ];
 const kKeepBlockedDataPref =
-  "browser.contentanalysis.interception_point.clipboard_copy.keep_blocked_data_for_same_site";
+  "browser.contentanalysis.interception_point.clipboard_copy.keep_blocked_data_for_same_site_and_tab";
 
 const ca = Cc["@mozilla.org/contentanalysis;1"].getService(
   Ci.nsIContentAnalysis
@@ -123,7 +123,7 @@ add_task(async function test_ca_active() {
     is(
       Services.prefs.getBoolPref(kKeepBlockedDataPref),
       true,
-      "clipboard_copy keep_blocked_data_for_same_site on by default"
+      "clipboard_copy keep_blocked_data_for_same_site_and_tab on by default"
     );
   }
 
@@ -171,7 +171,7 @@ add_task(async function test_ca_enterprise_config_with_default_prefs() {
     is(
       Services.prefs.prefIsLocked(kKeepBlockedDataPref),
       true,
-      "clipboard_copy keep_blocked_data_for_same_site should be locked"
+      "clipboard_copy keep_blocked_data_for_same_site_and_tab should be locked"
     );
   }
   PoliciesPrefTracker.stop();
@@ -306,7 +306,7 @@ add_task(async function test_ca_enterprise_config() {
     is(
       Services.prefs.getBoolPref(kKeepBlockedDataPref),
       false,
-      "clipboard_copy keep_blocked_data_for_same_site match"
+      "clipboard_copy keep_blocked_data_for_same_site_and_tab match"
     );
   }
   is(
@@ -431,12 +431,12 @@ add_task(async function test_ca_enterprise_config_omitted_interception_point() {
     is(
       Services.prefs.getBoolPref(kKeepBlockedDataPref),
       true,
-      "clipboard_copy keep_blocked_data_for_same_site falls back to its default"
+      "clipboard_copy keep_blocked_data_for_same_site_and_tab falls back to its default"
     );
     is(
       Services.prefs.prefIsLocked(kKeepBlockedDataPref),
       true,
-      "clipboard_copy keep_blocked_data_for_same_site should be locked"
+      "clipboard_copy keep_blocked_data_for_same_site_and_tab should be locked"
     );
   }
 

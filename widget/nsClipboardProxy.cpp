@@ -59,7 +59,7 @@ nsClipboardProxy::SetData(nsITransferable* aTransferable,
   bool keepsPendingCopies = false;
 #ifdef MOZ_ENTERPRISE
   keepsPendingCopies = mozilla::StaticPrefs::
-      browser_contentanalysis_interception_point_clipboard_copy_keep_blocked_data_for_same_site();
+      browser_contentanalysis_interception_point_clipboard_copy_keep_blocked_data_for_same_site_and_tab();
 #endif
   if (MOZ_UNLIKELY(nsIContentAnalysis::MightBeActive()) &&
       aWhichClipboard == nsIClipboard::kGlobalClipboard && aWindowContext &&

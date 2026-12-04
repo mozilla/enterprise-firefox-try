@@ -2,7 +2,7 @@
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
 // Copies out of alert()/prompt() dialogs with the local clipboard
-// (keep_blocked_data_for_same_site) on are kept for the page that opened
+// (keep_blocked_data_for_same_site_and_tab) on are kept for the page that opened
 // the dialog exactly like copies from the page itself.
 
 "use strict";
