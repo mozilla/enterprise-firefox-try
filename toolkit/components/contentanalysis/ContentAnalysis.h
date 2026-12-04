@@ -520,7 +520,6 @@ class ContentAnalysis final : public nsIContentAnalysis,
     void SetCachedResponse(const nsCOMPtr<nsIURI>& aURI,
                            int32_t aClipboardSequenceNumber,
                            nsIContentAnalysisResponse::Action aAction);
-    void Clear();
 
    private:
     // Avoid synchronization by making these main thread only

@@ -1084,13 +1084,6 @@ void ContentAnalysis::CachedClipboardResponse::SetCachedResponse(
   mData.AppendElement(std::make_pair(aURI, aAction));
 }
 
-void ContentAnalysis::CachedClipboardResponse::Clear() {
-  AssertIsOnMainThread();
-  LOGD("CachedClipboardResponse cleared");
-  mData.Clear();
-  mClipboardSequenceNumber.reset();
-}
-
 /* static */
 void ContentAnalysis::CancelClipboardCopy(const nsACString& aUserActionId) {
   AssertIsOnMainThread();
