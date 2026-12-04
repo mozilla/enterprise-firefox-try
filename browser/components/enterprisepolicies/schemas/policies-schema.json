@@ -1051,7 +1051,7 @@
             "ClipboardCopy": {
               "Enabled": false,
               "PlainTextOnly": true,
-              "KeepBlockedDataForSameSite": true
+              "KeepBlockedDataForSamePage": true
             },
             "Download": {
               "Enabled": false
@@ -1142,7 +1142,7 @@
                 "PlainTextOnly": {
                   "type": "boolean"
                 },
-                "KeepBlockedDataForSameSite": {
+                "KeepBlockedDataForSamePage": {
                   "type": "boolean"
                 }
               }

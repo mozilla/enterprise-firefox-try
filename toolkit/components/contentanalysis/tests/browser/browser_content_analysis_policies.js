@@ -277,7 +277,7 @@ add_task(async function test_ca_enterprise_config() {
           ClipboardCopy: {
             Enabled: true,
             PlainTextOnly: false,
-            KeepBlockedDataForSameSite: false,
+            KeepBlockedDataForSamePage: false,
           },
           Download: {
             Enabled: true,
