@@ -21,7 +21,13 @@ const PREVIOUS_CLIPBOARD_TEXT = "Previous clipboard contents";
 const EXTERNAL_CLIPBOARD_TEXT = "Text from another application";
 
 const PLACEHOLDER_L10N = new Localization(
-  ["branding/brand.ftl", "toolkit/contentanalysis/contentanalysis.ftl"],
+  [
+    "branding/brand.ftl",
+    "toolkit/contentanalysis/contentanalysis.ftl",
+    ...(AppConstants.MOZ_ENTERPRISE
+      ? ["toolkit/enterprise/enterprise.ftl"]
+      : []),
+  ],
   true
 );
 const BLOCKED_REPLACEMENT_TEXT = PLACEHOLDER_L10N.formatValueSync(

@@ -242,7 +242,11 @@ already_AddRefed<nsITransferable> CreateCopyPlaceholder(
     mozilla::IgnoredErrorResult rv;
     nsTArray<nsCString> resIds = {
         "branding/brand.ftl"_ns,
-        "toolkit/contentanalysis/contentanalysis.ftl"_ns};
+        "toolkit/contentanalysis/contentanalysis.ftl"_ns,
+#ifdef MOZ_ENTERPRISE
+        "toolkit/enterprise/enterprise.ftl"_ns,
+#endif
+    };
     RefPtr<mozilla::intl::Localization> l10n =
         mozilla::intl::Localization::Create(resIds, /* aSync */ true);
     l10n->FormatValueSync(aL10nId, {}, message, rv);
