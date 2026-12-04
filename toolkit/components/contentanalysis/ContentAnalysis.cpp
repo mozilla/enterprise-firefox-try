@@ -340,7 +340,8 @@ ContentAnalysisRequest::ContentAnalysisRequest(
     AnalysisType aAnalysisType, Reason aReason, nsString aString,
     bool aStringIsFilePath, nsCString aSha256Digest, nsCOMPtr<nsIURI> aUrl,
     OperationType aOperationType, dom::WindowGlobalParent* aWindowGlobalParent,
-    dom::WindowGlobalParent* aSourceWindowGlobal, nsCString&& aUserActionId)
+    dom::WindowGlobalParent* aSourceWindowGlobal, nsCString&& aUserActionId,
+    bool aClipboardCopyKeptLocally)
     : mAnalysisType(aAnalysisType),
       mReason(aReason),
       mUrl(std::move(aUrl)),
@@ -348,7 +349,8 @@ ContentAnalysisRequest::ContentAnalysisRequest(
       mUserActionId(std::move(aUserActionId)),
       mOperationTypeForDisplay(aOperationType),
       mWindowGlobalParent(aWindowGlobalParent),
-      mSourceWindowGlobal(aSourceWindowGlobal) {
+      mSourceWindowGlobal(aSourceWindowGlobal),
+      mClipboardCopyKeptLocally(aClipboardCopyKeptLocally) {
   MOZ_ASSERT(aAnalysisType != AnalysisType::ePrint,
              "Print should use other ContentAnalysisRequest constructor!");
   MOZ_ASSERT(aReason != nsIContentAnalysisRequest::Reason::ePrintPreviewPrint &&
@@ -372,13 +374,15 @@ ContentAnalysisRequest::ContentAnalysisRequest(
 ContentAnalysisRequest::ContentAnalysisRequest(
     AnalysisType aAnalysisType, Reason aReason, nsITransferable* aTransferable,
     dom::WindowGlobalParent* aWindowGlobalParent,
-    dom::WindowGlobalParent* aSourceWindowGlobal)
+    dom::WindowGlobalParent* aSourceWindowGlobal,
+    bool aClipboardCopyKeptLocally)
     : mAnalysisType(aAnalysisType),
       mReason(aReason),
       mTransferable(aTransferable),
       mOperationTypeForDisplay(ClipboardOperationTypeForReason(aReason)),
       mWindowGlobalParent(aWindowGlobalParent),
-      mSourceWindowGlobal(aSourceWindowGlobal) {}
+      mSourceWindowGlobal(aSourceWindowGlobal),
+      mClipboardCopyKeptLocally(aClipboardCopyKeptLocally) {}
 
 ContentAnalysisRequest::ContentAnalysisRequest(
     nsTArray<uint8_t> aPrintData, nsCOMPtr<nsIURI> aUrl, nsString aPrinterName,
@@ -1632,7 +1636,7 @@ static void AddCARForText(
     nsIContentAnalysisRequest::OperationType aOperationType, nsIURI* aURI,
     mozilla::dom::WindowGlobalParent* aWindowGlobal,
     mozilla::dom::WindowGlobalParent* aSourceWindowGlobal,
-    nsCString&& aUserActionId,
+    nsCString&& aUserActionId, bool aClipboardCopyKeptLocally,
     nsTArray<RefPtr<nsIContentAnalysisRequest>>* aRequests) {
   if (text.IsEmpty()) {
     // Content Analysis doesn't expect to analyze an empty string.
@@ -1644,7 +1648,7 @@ static void AddCARForText(
   auto contentAnalysisRequest = MakeRefPtr<ContentAnalysisRequest>(
       TextAnalysisTypeForReason(aReason), aReason, std::move(text), false,
       EmptyCString(), aURI, aOperationType, aWindowGlobal, aSourceWindowGlobal,
-      std::move(aUserActionId));
+      std::move(aUserActionId), aClipboardCopyKeptLocally);
   aRequests->AppendElement(contentAnalysisRequest);
 }
 
@@ -1652,7 +1656,7 @@ void AddCARForUpload(nsString&& filePath,
                      nsIContentAnalysisRequest::Reason aReason, nsIURI* aURI,
                      mozilla::dom::WindowGlobalParent* aWindowGlobal,
                      mozilla::dom::WindowGlobalParent* aSourceWindowGlobal,
-                     nsCString&& aUserActionId,
+                     nsCString&& aUserActionId, bool aClipboardCopyKeptLocally,
                      nsTArray<RefPtr<nsIContentAnalysisRequest>>* aRequests) {
   if (filePath.IsEmpty()) {
     return;
@@ -1665,7 +1669,7 @@ void AddCARForUpload(nsString&& filePath,
       nsIContentAnalysisRequest::AnalysisType::eFileAttached, aReason,
       std::move(filePath), true, EmptyCString(), aURI,
       nsIContentAnalysisRequest::OperationType::eUpload, aWindowGlobal,
-      aSourceWindowGlobal, std::move(aUserActionId));
+      aSourceWindowGlobal, std::move(aUserActionId), aClipboardCopyKeptLocally);
   aRequests->AppendElement(contentAnalysisRequest);
 }
 
@@ -1673,7 +1677,7 @@ static nsresult AddClipboardCARForCustomData(
     mozilla::dom::WindowGlobalParent* aWindowGlobal, nsITransferable* aTrans,
     nsIContentAnalysisRequest::Reason aReason, nsIURI* aURI,
     mozilla::dom::WindowGlobalParent* aSourceWindowGlobal,
-    nsCString&& aUserActionId,
+    nsCString&& aUserActionId, bool aClipboardCopyKeptLocally,
     nsTArray<RefPtr<nsIContentAnalysisRequest>>* aRequests) {
   nsCOMPtr<nsISupports> transferData;
   if (ClipboardAnalysisIsPlainTextOnly(aReason)) {
@@ -1702,7 +1706,8 @@ static nsresult AddClipboardCARForCustomData(
   for (auto& text : texts) {
     AddCARForText(std::move(text), aReason,
                   ClipboardOperationTypeForReason(aReason), aURI, aWindowGlobal,
-                  aSourceWindowGlobal, nsCString(aUserActionId), aRequests);
+                  aSourceWindowGlobal, nsCString(aUserActionId),
+                  aClipboardCopyKeptLocally, aRequests);
   }
   return NS_OK;
 }
@@ -1712,7 +1717,7 @@ static nsresult AddClipboardCARForText(
     nsITransferable* aTextTrans, const char* aFlavor,
     nsIContentAnalysisRequest::Reason aReason, nsIURI* aURI,
     mozilla::dom::WindowGlobalParent* aSourceWindowGlobal,
-    nsCString&& aUserActionId,
+    nsCString&& aUserActionId, bool aClipboardCopyKeptLocally,
     nsTArray<RefPtr<nsIContentAnalysisRequest>>* aRequests) {
   nsCOMPtr<nsISupports> transferData;
   if (NS_FAILED(
@@ -1739,7 +1744,8 @@ static nsresult AddClipboardCARForText(
 
   AddCARForText(std::move(text), aReason,
                 ClipboardOperationTypeForReason(aReason), aURI, aWindowGlobal,
-                aSourceWindowGlobal, std::move(aUserActionId), aRequests);
+                aSourceWindowGlobal, std::move(aUserActionId),
+                aClipboardCopyKeptLocally, aRequests);
   return NS_OK;
 }
 
@@ -1747,7 +1753,7 @@ static nsresult AddClipboardCARForFile(
     mozilla::dom::WindowGlobalParent* aWindowGlobal,
     nsITransferable* aFileTrans, nsIContentAnalysisRequest::Reason aReason,
     nsIURI* aURI, mozilla::dom::WindowGlobalParent* aSourceWindowGlobal,
-    nsCString&& aUserActionId,
+    nsCString&& aUserActionId, bool aClipboardCopyKeptLocally,
     nsTArray<RefPtr<nsIContentAnalysisRequest>>* aRequests) {
   nsCOMPtr<nsISupports> transferData;
   nsresult rv =
@@ -1757,7 +1763,8 @@ static nsresult AddClipboardCARForFile(
       nsString filePath;
       NS_ENSURE_SUCCESS(file->GetPath(filePath), NS_ERROR_FAILURE);
       AddCARForUpload(std::move(filePath), aReason, aURI, aWindowGlobal,
-                      aSourceWindowGlobal, std::move(aUserActionId), aRequests);
+                      aSourceWindowGlobal, std::move(aUserActionId),
+                      aClipboardCopyKeptLocally, aRequests);
     } else {
       MOZ_ASSERT_UNREACHABLE("clipboard data had kFileMime but no nsIFile!");
       return NS_ERROR_FAILURE;
@@ -1791,17 +1798,17 @@ static Result<bool, nsresult> AddRequestsFromTransferableIfAny(
   bool keptLocally = false;
   MOZ_ALWAYS_SUCCEEDS(
       aOriginalRequest->GetClipboardCopyKeptLocally(&keptLocally));
-  const size_t firstNewRequest = aNewRequests->Length();
 
   nsresult rv = AddClipboardCARForCustomData(
       aWindowGlobal, transferable, reason, aUri, aSourceWindowGlobal,
-      nsCString(userActionId), aNewRequests);
+      nsCString(userActionId), keptLocally, aNewRequests);
   NS_ENSURE_SUCCESS(rv, Err(rv));
 
   for (const auto& textFormat : kTextFormatsToAnalyze) {
     rv = AddClipboardCARForText(aWindowGlobal, transferable, textFormat, reason,
                                 aUri, aSourceWindowGlobal,
-                                nsCString(userActionId), aNewRequests);
+                                nsCString(userActionId), keptLocally,
+                                aNewRequests);
     NS_ENSURE_SUCCESS(rv, Err(rv));
     if (ClipboardAnalysisIsPlainTextOnly(reason)) {
       // kTextMime is the first entry in kTextFormatsToAnalyze
@@ -1811,14 +1818,8 @@ static Result<bool, nsresult> AddRequestsFromTransferableIfAny(
 
   rv = AddClipboardCARForFile(aWindowGlobal, transferable, reason, aUri,
                               aSourceWindowGlobal, std::move(userActionId),
-                              aNewRequests);
+                              keptLocally, aNewRequests);
   NS_ENSURE_SUCCESS(rv, Err(rv));
-
-  // The requests the helpers above appended are all ContentAnalysisRequests.
-  for (size_t i = firstNewRequest; i < aNewRequests->Length(); ++i) {
-    static_cast<ContentAnalysisRequest*>((*aNewRequests)[i].get())
-        ->SetClipboardCopyKeptLocally(keptLocally);
-  }
   return true;
 }
 
@@ -1853,7 +1854,7 @@ static Result<bool, nsresult> AddRequestsFromDataTransferIfAny(
                   nsIContentAnalysisRequest::Reason::eDragAndDrop,
                   nsIContentAnalysisRequest::OperationType::eDroppedText, aUri,
                   aWindowGlobal, aSourceWindowGlobal, nsCString(userActionId),
-                  aNewRequests);
+                  /* aClipboardCopyKeptLocally */ false, aNewRequests);
     if (StaticPrefs::
             browser_contentanalysis_interception_point_drag_and_drop_plain_text_only()) {
       // kTextMime is the first entry in kTextFormatsToAnalyze
@@ -1876,7 +1877,8 @@ static Result<bool, nsresult> AddRequestsFromDataTransferIfAny(
       AddCARForUpload(std::move(filePath),
                       nsIContentAnalysisRequest::Reason::eDragAndDrop, aUri,
                       aWindowGlobal, aSourceWindowGlobal,
-                      nsCString(userActionId), aNewRequests);
+                      nsCString(userActionId),
+                      /* aClipboardCopyKeptLocally */ false, aNewRequests);
     }
   }
   return true;
@@ -3084,8 +3086,7 @@ static nsresult CheckClipboard(
 
   auto request = MakeRefPtr<ContentAnalysisRequest>(
       TextAnalysisTypeForReason(aReason), aReason, aTransferable, aWindowGlobal,
-      aSourceWindowGlobal);
-  request->SetClipboardCopyKeptLocally(aKeptLocally);
+      aSourceWindowGlobal, aKeptLocally);
   if (aUserActionId) {
     *aUserActionId = GenerateUUID();
     request->SetUserActionId(*aUserActionId);

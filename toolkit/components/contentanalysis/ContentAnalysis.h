@@ -101,12 +101,14 @@ class ContentAnalysisRequest final : public nsIContentAnalysisRequest {
                          OperationType aOperationType,
                          dom::WindowGlobalParent* aWindowGlobalParent,
                          dom::WindowGlobalParent* aSourceWindowGlobal = nullptr,
-                         nsCString&& aUserActionId = nsCString());
+                         nsCString&& aUserActionId = nsCString(),
+                         bool aClipboardCopyKeptLocally = false);
 
   ContentAnalysisRequest(AnalysisType aAnalysisType, Reason aReason,
                          nsITransferable* aTransferable,
                          dom::WindowGlobalParent* aWindowGlobal,
-                         dom::WindowGlobalParent* aSourceWindowGlobal);
+                         dom::WindowGlobalParent* aSourceWindowGlobal,
+                         bool aClipboardCopyKeptLocally = false);
 
   ContentAnalysisRequest(nsTArray<uint8_t> aPrintData, nsCOMPtr<nsIURI> aUrl,
                          nsString aPrinterName, Reason aReason,
@@ -120,10 +122,6 @@ class ContentAnalysisRequest final : public nsIContentAnalysisRequest {
 
   static RefPtr<ContentAnalysisRequest> Clone(
       nsIContentAnalysisRequest* aRequest);
-
-  void SetClipboardCopyKeptLocally(bool aKeptLocally) {
-    mClipboardCopyKeptLocally = aKeptLocally;
-  }
 
  private:
   virtual ~ContentAnalysisRequest();
