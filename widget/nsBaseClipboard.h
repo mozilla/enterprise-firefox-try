@@ -260,6 +260,9 @@ class nsBaseClipboard : public nsIClipboard {
     KeptState mKeptState = KeptState::ePending;
     // Identifies the undecided warning while mKeptState is eWarn.
     nsCString mWarnRequestToken;
+    // Identifies the content analysis check of the copy, for
+    // ContentAnalysis::CancelClipboardCopy.
+    nsCString mUserActionId;
 
    private:
     ~PendingCopy() = default;

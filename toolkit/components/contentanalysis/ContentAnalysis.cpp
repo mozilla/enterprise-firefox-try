@@ -10,6 +10,7 @@
 #include "base/process_util.h"
 #include "GMPUtils.h"  // ToHexString
 #include "MainThreadUtils.h"
+#include "mozilla/AutoRestore.h"
 #include "mozilla/Components.h"
 #include "mozilla/dom/BrowserParent.h"
 #include "mozilla/dom/CanonicalBrowsingContext.h"
@@ -1092,10 +1093,38 @@ void ContentAnalysis::CachedClipboardResponse::Clear() {
 }
 
 /* static */
-void ContentAnalysis::CancelPendingWarn(const nsACString& aRequestToken) {
-  if (RefPtr<ContentAnalysis> self = GetContentAnalysisFromService()) {
-    self->RespondToWarnDialogInternal(aRequestToken, /* aAllowContent */ false,
+void ContentAnalysis::CancelClipboardCopy(const nsACString& aUserActionId) {
+  AssertIsOnMainThread();
+  RefPtr<ContentAnalysis> self = GetContentAnalysisFromService();
+  if (!self || aUserActionId.IsEmpty()) {
+    return;
+  }
+  if (self->mUserActionIdDeliveringWarn == aUserActionId) {
+    // We have not finished handling the warn verdict, so answering it now
+    // would issue the response twice.
+    NS_DispatchToCurrentThread(
+        NS_NewRunnableFunction("ContentAnalysis::CancelClipboardCopy",
+                               [userActionId = nsCString(aUserActionId)]() {
+                                 CancelClipboardCopy(userActionId);
+                               }));
+    return;
+  }
+  LOGD("CancelClipboardCopy | userActionId: %s",
+       PromiseFlatCString(aUserActionId).get());
+
+  AutoTArray<nsCString, 1> warnTokens;
+  for (const auto& entry : self->mWarnResponseDataMap) {
+    if (entry.GetData().mUserActionId == aUserActionId) {
+      warnTokens.AppendElement(entry.GetKey());
+    }
+  }
+  for (const auto& token : warnTokens) {
+    self->RespondToWarnDialogInternal(token, /* aAllowContent */ false,
                                       /* aFromCancel */ true);
+  }
+  // Denying a warning blocks, and so cancels, the whole user action.
+  if (self->mUserActionMap.Contains(aUserActionId)) {
+    self->CancelRequestsByUserAction(aUserActionId);
   }
 }
 
@@ -1433,6 +1462,16 @@ void ContentAnalysis::HandleResponseFromAgent(
   }
   nsCString userActionId;
   MOZ_ALWAYS_SUCCEEDS(aResponse->GetUserActionId(userActionId));
+  if (aResponse->GetAction() == nsIContentAnalysisResponse::Action::eWarn &&
+      !mUserActionMap.Contains(userActionId)) {
+    // The request was cancelled, so nobody is left to answer the warning.
+    // Holding it for an answer would also mean never acknowledging it.
+    LOGD(
+        "Denying warn verdict for cancelled user action %s | request token: "
+        "%s",
+        userActionId.get(), requestToken.get());
+    aResponse->ResolveWarnAction(/* aAllowContent */ false);
+  }
   NotifyObserversAndMaybeIssueResponseFromAgent(
       aResponse, std::move(userActionId), aAutoAcknowledge);
 }
@@ -1454,12 +1493,15 @@ void ContentAnalysis::NotifyResponseObservers(
       callback = entry->mCallback;
     }
 
+    nsCString userActionId(aUserActionId);
     mWarnResponseDataMap.InsertOrUpdate(
         requestToken, WarnResponseData{aResponse, std::move(aUserActionId),
                                        aAutoAcknowledge, aIsTimeout});
     // Tell the caller only once the verdict is stored, so that it can
     // respond to it from this notification.
     if (callback) {
+      AutoRestore<nsCString> restoreDelivering(mUserActionIdDeliveringWarn);
+      mUserActionIdDeliveringWarn = userActionId;
       callback->WarnPending(aResponse);
     }
   }
@@ -3018,7 +3060,7 @@ static nsresult CheckClipboard(
     nsITransferable* aTransferable,
     mozilla::dom::WindowGlobalParent* aWindowGlobal,
     mozilla::dom::WindowGlobalParent* aSourceWindowGlobal,
-    bool aKeptLocally = false) {
+    bool aKeptLocally = false, nsACString* aUserActionId = nullptr) {
   MOZ_ASSERT(aReason == nsIContentAnalysisRequest::Reason::eClipboardCopy ||
              aReason == nsIContentAnalysisRequest::Reason::eClipboardPaste);
   const bool useCache =
@@ -3048,6 +3090,10 @@ static nsresult CheckClipboard(
       TextAnalysisTypeForReason(aReason), aReason, aTransferable, aWindowGlobal,
       aSourceWindowGlobal);
   request->SetClipboardCopyKeptLocally(aKeptLocally);
+  if (aUserActionId) {
+    *aUserActionId = GenerateUUID();
+    request->SetUserActionId(*aUserActionId);
+  }
 
   // Don't use the cache if the request can store to the cache -- that
   // is an indication that this is a separate operation from the previous
@@ -3162,7 +3208,9 @@ void ContentAnalysis::CheckClipboardContentAnalysis(
 
 void ContentAnalysis::CheckClipboardCopyContentAnalysis(
     mozilla::dom::WindowGlobalParent* aWindow, nsITransferable* aTransferable,
-    bool aKeptLocally, ContentAnalysisCallback* aResolver) {
+    bool aKeptLocally, ContentAnalysisCallback* aResolver,
+    nsACString& aUserActionId) {
+  aUserActionId.Truncate();
   // Make sure we call aResolver on error.  Use the current value of
   // noCAResult.
   NoContentAnalysisResult noCAResult =
@@ -3195,7 +3243,8 @@ void ContentAnalysis::CheckClipboardCopyContentAnalysis(
   CheckClipboard(aResolver, nsIContentAnalysisRequest::Reason::eClipboardCopy,
                  Nothing() /* aClipboardSequenceNumber */,
                  false /* aStoreInCache */, aTransferable, aWindow,
-                 aWindow /* aSourceWindowGlobal */, aKeptLocally);
+                 aWindow /* aSourceWindowGlobal */, aKeptLocally,
+                 &aUserActionId);
 
   issueNoAnalysisResponse.release();
 }

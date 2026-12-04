@@ -233,17 +233,6 @@ void NotifyKeptCopyChanged() {
   }
 }
 
-// Denies the warning aRequestToken from a later task. Called from a
-// WarnPending notification, during which ContentAnalysis has not finished
-// handling the warn response, so answering it synchronously would issue the
-// response twice.
-void CancelPendingWarnAsync(const nsACString& aRequestToken) {
-  NS_DispatchToCurrentThread(NS_NewRunnableFunction(
-      "CancelPendingWarnAsync", [token = nsCString(aRequestToken)]() {
-        mozilla::contentanalysis::ContentAnalysis::CancelPendingWarn(token);
-      }));
-}
-
 // A transferable holding the localized notice aL10nId, which content analysis
 // writes to the clipboard in place of a copy it has not let through.
 already_AddRefed<nsITransferable> CreateCopyPlaceholder(
@@ -559,14 +548,13 @@ void nsBaseClipboard::OnKeptCopyDropped(PendingCopy* aPendingCopy) {
     mPendingCopy = nullptr;
     aPendingCopy->Complete(NS_ERROR_ABORT);
   }
-  if (aPendingCopy->mKeptState == PendingCopy::KeptState::eWarn) {
-    // The user never got to answer, so the agent hears "denied". The
-    // resulting verdict finds the copy superseded.
-    MOZ_CLIPBOARD_LOG("%s: cancelling undecided warn %s", __FUNCTION__,
-                      aPendingCopy->mWarnRequestToken.get());
-    mozilla::contentanalysis::ContentAnalysis::CancelPendingWarn(
-        aPendingCopy->mWarnRequestToken);
-  }
+  // Nobody is left to act on a verdict or answer a warning, so the check is
+  // cancelled. An undecided warning is denied, so the agent hears "denied".
+  // Either way, the resulting verdict finds the copy superseded.
+  MOZ_CLIPBOARD_LOG("%s: cancelling content analysis of the copy %s",
+                    __FUNCTION__, aPendingCopy->mUserActionId.get());
+  mozilla::contentanalysis::ContentAnalysis::CancelClipboardCopy(
+      aPendingCopy->mUserActionId);
   NotifyKeptCopyChanged();
 }
 
@@ -669,15 +657,15 @@ void nsBaseClipboard::OnCopyContentAnalysisWarn(
     return;
   }
 
+  // A copy superseded before this cancelled its check, so ContentAnalysis
+  // does not warn about it. This may drop the copy, which does the same.
   DropKeptCopyIfStale(aWhichClipboard);
-
-  if (mPendingCopy != aPendingCopy || !IsKept(aPendingCopy)) {
-    // The copy was superseded, so nobody is left to answer the warning.
-    MOZ_CLIPBOARD_LOG("%s: cancelling stale copy warning, clipboard=%d",
-                      __FUNCTION__, aWhichClipboard);
-    CancelPendingWarnAsync(token);
+  if (!IsKept(aPendingCopy)) {
+    MOZ_CLIPBOARD_LOG("%s: copy was superseded, clipboard=%d", __FUNCTION__,
+                      aWhichClipboard);
     return;
   }
+  MOZ_ASSERT(mPendingCopy == aPendingCopy);
 
   MOZ_CLIPBOARD_LOG("%s: copy warned by content analysis, clipboard=%d",
                     __FUNCTION__, aWhichClipboard);
@@ -687,7 +675,8 @@ void nsBaseClipboard::OnCopyContentAnalysisWarn(
           "contentanalysis-clipboard-copy-warn-replacement"_ns)) {
     // Answer the warning now rather than leave other applications the old
     // clipboard contents; the resulting block verdict is handled as usual.
-    CancelPendingWarnAsync(token);
+    mozilla::contentanalysis::ContentAnalysis::CancelClipboardCopy(
+        aPendingCopy->mUserActionId);
     return;
   }
   aPendingCopy->mKeptState = PendingCopy::KeptState::eWarn;
@@ -806,7 +795,8 @@ nsresult nsBaseClipboard::SetDataImpl(
             });
     mozilla::contentanalysis::ContentAnalysis::
         CheckClipboardCopyContentAnalysis(aWindowContext->Canonical(),
-                                          aTransferable, keptLocally, callback);
+                                          aTransferable, keptLocally, callback,
+                                          pendingCopy->mUserActionId);
     return NS_OK;
   }
 

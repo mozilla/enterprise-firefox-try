@@ -274,8 +274,9 @@ add_task(async function testWarnedCopySupersededExternally() {
   });
 });
 
-// A warn verdict for a copy that was superseded while its verdict was pending
-// is cancelled, after the service has finished handling it as a warning.
+// Superseding a copy while its verdict is pending cancels its check, so a
+// warn verdict that arrives for it afterwards is denied without being held for
+// an answer.
 add_task(async function testWarnForCopySupersededBeforeVerdict() {
   await withCopyEnabled([], async () => {
     let tab = await openCopyTestPage();
@@ -287,7 +288,13 @@ add_task(async function testWarnForCopySupersededBeforeVerdict() {
       holdVerdict: true,
       showDialogs: false,
     });
+    let agentCancelCalls = mockCA.agentCancelCalls;
     setClipboardText(EXTERNAL_CLIPBOARD_TEXT);
+    is(
+      mockCA.agentCancelCalls,
+      agentCancelCalls + 1,
+      "superseding the copy cancelled its request to the agent"
+    );
 
     let responseActions = [];
     let observeResponse = subject => {
@@ -295,19 +302,25 @@ add_task(async function testWarnForCopySupersededBeforeVerdict() {
         subject.QueryInterface(Ci.nsIContentAnalysisResponse).action
       );
     };
+    let warnResolutions = 0;
+    let observeWarnResolved = () => warnResolutions++;
     Services.obs.addObserver(observeResponse, "dlp-response");
-    let cancelled = promiseWarnResolved("cancel");
+    Services.obs.addObserver(observeWarnResolved, "dlp-warn-resolved");
+    let responded = TestUtils.topicObserved("dlp-response");
     mockCA.eventTarget.dispatchEvent(
       new CustomEvent("returnContentAnalysisResponse")
     );
-    await cancelled;
+    await responded;
+    await TestUtils.waitForTick();
     Services.obs.removeObserver(observeResponse, "dlp-response");
+    Services.obs.removeObserver(observeWarnResolved, "dlp-warn-resolved");
 
     Assert.deepEqual(
       responseActions,
-      [Ci.nsIContentAnalysisResponse.eWarn],
-      "observers saw the warn verdict once, as a warning"
+      [Ci.nsIContentAnalysisResponse.eBlock],
+      "observers saw the late warn verdict once, already denied"
     );
+    is(warnResolutions, 0, "no warning was held for an answer");
     ok(!getLocalCopyInfo(mockCA), "nothing is kept");
     is(
       getClipboardText(),

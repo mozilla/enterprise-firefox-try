@@ -275,10 +275,13 @@ class ContentAnalysis final : public nsIContentAnalysis,
   // global clipboard should be checked -- see nsBaseClipboard::SetData.
   // aKeptLocally says whether the clipboard is keeping the copy locally while
   // the verdict is pending; it is reported to observers on the requests as
-  // nsIContentAnalysisRequest::clipboardCopyKeptLocally.
+  // nsIContentAnalysisRequest::clipboardCopyKeptLocally. aUserActionId is set
+  // to the user action ID of the check, for CancelClipboardCopy, or left empty
+  // if no check was started.
   static void CheckClipboardCopyContentAnalysis(
       mozilla::dom::WindowGlobalParent* aWindow, nsITransferable* aTransferable,
-      bool aKeptLocally, ContentAnalysisCallback* aResolver);
+      bool aKeptLocally, ContentAnalysisCallback* aResolver,
+      nsACString& aUserActionId);
 
   // Whether aRequesting is web content in the page whose top-level document
   // has inner window id aSourceTopInnerWindowId and whose document principal
@@ -288,10 +291,13 @@ class ContentAnalysis final : public nsIContentAnalysis,
                                 uint64_t aSourceTopInnerWindowId,
                                 nsIPrincipal* aSourcePrincipal);
 
-  // Answers an undecided warn verdict with "deny" because whatever it was
-  // about is gone (the copy it concerned was superseded, say).
-  // No-op if aRequestToken is not awaiting an answer.
-  static void CancelPendingWarn(const nsACString& aRequestToken);
+  // Abandons the check of a clipboard copy, started by
+  // CheckClipboardCopyContentAnalysis, because the copy is gone (it was
+  // superseded, say): an undecided warn verdict is answered with "deny" and
+  // any verdicts still pending are cancelled, so no warning is issued for the
+  // copy later. Safe to call from the check's warnPending notification. No-op
+  // if nothing is outstanding for aUserActionId.
+  static void CancelClipboardCopy(const nsACString& aUserActionId);
 
   using FilesAllowedPromise = MozPromise<nsCOMArray<nsIFile>, nsresult, true>;
   // Checks the passed in files in "batch mode", meaning that all requests will
@@ -538,6 +544,8 @@ class ContentAnalysis final : public nsIContentAnalysis,
   };
   // Request token to warn response map.
   nsTHashMap<nsCString, WarnResponseData> mWarnResponseDataMap;
+  // The user action whose callback is being sent warnPending, if any.
+  nsCString mUserActionIdDeliveringWarn;
 
   std::vector<std::regex> mAllowUrlList;
   std::vector<std::regex> mDenyUrlList;
