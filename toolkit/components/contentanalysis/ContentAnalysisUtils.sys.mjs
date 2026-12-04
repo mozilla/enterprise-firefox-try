@@ -42,6 +42,7 @@ export const ContentAnalysisUtils = {
     return /** @type {nsIContentAnalysisRequest} */ ({
       QueryInterface: ChromeUtils.generateQI(["nsIContentAnalysisRequest"]),
       analysisType,
+      clipboardCopyKeptLocally: false,
       dataTransfer: undefined,
       email: undefined,
       fileNameForDisplay: undefined,
@@ -53,7 +54,6 @@ export const ContentAnalysisUtils = {
       sha256Digest: undefined,
       sourceWindowGlobal: undefined,
       testOnlyIgnoreCanceledAndAlwaysSubmitToAgent: false,
-      clipboardCopyKeptLocally: false,
       textContent: undefined,
       timeoutMultiplier: 1,
       transferable: undefined,
