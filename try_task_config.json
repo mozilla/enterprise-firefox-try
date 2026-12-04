@@ -1,0 +1,20 @@
+{
+    "parameters": {
+        "base_rev": "78ed0f5afff3d11a568c05ba99f06d1e15c80b36",
+        "optimize_target_tasks": false,
+        "try_task_config": {
+            "env": {
+                "TRY_SELECTOR": "fuzzy"
+            },
+            "tasks": [
+                "test-linux2404-64-enterprise/debug-xpcshell-*",
+                "test-linux2404-64-enterprise/opt-xpcshell-*",
+                "test-macosx1500-aarch64-enterprise/debug-xpcshell-*",
+                "test-macosx1500-aarch64-enterprise/opt-xpcshell-*",
+                "test-windows11-64-25h2-enterprise/debug-xpcshell-*",
+                "test-windows11-64-25h2-enterprise/opt-xpcshell-*"
+            ]
+        }
+    },
+    "version": 2
+}
