@@ -1266,10 +1266,12 @@ export const ContentAnalysis = {
         return null;
       }
       case Ci.nsIContentAnalysisResponse.eBlock: {
-        if (aIsLocalClipboardCopy) {
+        if (aIsLocalClipboardCopy && !aIsSyntheticResponse) {
           // The copy already went on without the page waiting for it; the
           // panel entry (and dot, subject to show_blocked_result) reports the
-          // block without interrupting.
+          // block without interrupting. A synthetic block (for example, the
+          // agent could not be reached) is still reported below, since the
+          // panel has no way to say why the copy was blocked.
           return null;
         }
         if (!aIsSyntheticResponse && !lazy.showBlockedResult) {
