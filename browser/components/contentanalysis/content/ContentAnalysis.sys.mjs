@@ -684,6 +684,12 @@ export const ContentAnalysis = {
       });
     }
 
+    // As in the warn and block dialogs (see _appendRuleMessage).
+    const ruleMessage = aInfo.ruleMessage.trim();
+    node("content-analysis-local-copy-admin-message").hidden = !ruleMessage;
+    node("content-analysis-local-copy-admin-message-text").textContent =
+      ruleMessage;
+
     node("content-analysis-local-copy-buttons").hidden =
       aInfo.state !== Ci.nsIContentAnalysisLocalCopyInfo.WARN;
   },

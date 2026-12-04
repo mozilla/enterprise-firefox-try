@@ -104,7 +104,7 @@ async function closePanel(view) {
 }
 
 function checkPanelEntry(
-  { statusId, preview, previewId, host, release },
+  { statusId, preview, previewId, host, release, ruleMessage = "" },
   win = window
 ) {
   ok(
@@ -140,6 +140,19 @@ function checkPanelEntry(
     host,
     "the entry names the copying host"
   );
+  is(
+    panelNode("content-analysis-local-copy-admin-message", win).hidden,
+    !ruleMessage,
+    `the admin message is ${ruleMessage ? "shown" : "hidden"}`
+  );
+  if (ruleMessage) {
+    is(
+      panelNode("content-analysis-local-copy-admin-message-text", win)
+        .textContent,
+      ruleMessage,
+      "the entry shows the admin message"
+    );
+  }
   is(
     panelNode("content-analysis-local-copy-buttons", win).hidden,
     !release,
@@ -485,6 +498,67 @@ add_task(async function testLongPreviewIsEllipsized() {
       9,
       "the preview is 8 characters plus the ellipsis"
     );
+
+    BrowserTestUtils.removeTab(tab);
+  });
+});
+
+// The admin-authored message of the rule that blocked or warned about the copy
+// is shown in the panel entry, as it is in the block and warn dialogs.
+add_task(async function testRuleMessageInPanel() {
+  await withCopyEnabled([], async () => {
+    let tab = await openCopyTestPage();
+    let browser = tab.linkedBrowser;
+
+    const blockMessage = "Copying customer data is not allowed.";
+    await assertNoDialogs(browser, async () => {
+      await copyFromPage(mockCA, browser, /* verdict */ false, {
+        ruleMessage: blockMessage,
+      });
+      await waitForClipboardText(BLOCKED_REPLACEMENT_TEXT);
+    });
+    await waitForLocalCopyState(mockCA, BLOCKED);
+    is(
+      getLocalCopyInfo(mockCA).ruleMessage,
+      blockMessage,
+      "the blocked copy has the rule's message"
+    );
+    let view = await openPanel();
+    checkPanelEntry({
+      statusId: "content-analysis-local-copy-status-blocked",
+      preview: COPIED_PLAIN_TEXT_PREVIEW,
+      host: "example.com",
+      release: false,
+      ruleMessage: blockMessage,
+    });
+    await closePanel(view);
+
+    const warnMessage = "Check with your manager first.";
+    await assertNoDialogs(browser, async () => {
+      await copyFromPage(mockCA, browser, "warn", { ruleMessage: warnMessage });
+      await waitForClipboardText(WARN_REPLACEMENT_TEXT);
+    });
+    await waitForLocalCopyState(
+      mockCA,
+      Ci.nsIContentAnalysisLocalCopyInfo.WARN
+    );
+    is(
+      getLocalCopyInfo(mockCA).ruleMessage,
+      warnMessage,
+      "the warned copy has the rule's message"
+    );
+    view = await openPanel();
+    checkPanelEntry({
+      statusId: "content-analysis-local-copy-status-warn",
+      preview: COPIED_PLAIN_TEXT_PREVIEW,
+      host: "example.com",
+      release: true,
+      ruleMessage: warnMessage,
+    });
+    await closePanel(view);
+
+    setClipboardText(EXTERNAL_CLIPBOARD_TEXT);
+    await waitForNoLocalCopy(mockCA);
 
     BrowserTestUtils.removeTab(tab);
   });

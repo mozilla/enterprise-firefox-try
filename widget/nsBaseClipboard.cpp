@@ -593,7 +593,10 @@ nsBaseClipboard::GetKeptCopyInfo() {
       keptCopy->mTransferable, principal,
       state == nsIContentAnalysisLocalCopyInfo::WARN
           ? keptCopy->mWarnRequestToken
-          : EmptyCString());
+          : EmptyCString(),
+      state == nsIContentAnalysisLocalCopyInfo::PENDING
+          ? EmptyString()
+          : keptCopy->mRuleMessage);
 }
 
 void nsBaseClipboard::OnCopyContentAnalysisResult(ClipboardType aWhichClipboard,
@@ -685,6 +688,7 @@ void nsBaseClipboard::OnCopyContentAnalysisWarn(
   }
   aPendingCopy->mKeptState = PendingCopy::KeptState::eWarn;
   aPendingCopy->mWarnRequestToken = token;
+  aResponse->GetRuleMessage(aPendingCopy->mRuleMessage);
   NotifyKeptCopyChanged();
   // From the page's point of view the copy happened: it is pasteable in the
   // copying page, and the user may yet allow it everywhere. Matches the
@@ -777,6 +781,10 @@ nsresult nsBaseClipboard::SetDataImpl(
         mozilla::MakeRefPtr<mozilla::contentanalysis::ContentAnalysisCallback>(
             [self = RefPtr{this}, aWhichClipboard,
              pendingCopy](nsIContentAnalysisResult* aResult) {
+              if (nsCOMPtr<nsIContentAnalysisResponse> response =
+                      do_QueryInterface(aResult)) {
+                response->GetRuleMessage(pendingCopy->mRuleMessage);
+              }
               self->OnCopyContentAnalysisResult(
                   aWhichClipboard, pendingCopy,
                   aResult->GetShouldAllowContent());

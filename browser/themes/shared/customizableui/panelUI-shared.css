@@ -3032,6 +3032,15 @@ radiogroup:focus-visible > .subviewradio[focused="true"] {
     color: var(--text-color-deemphasized);
   }
 
+  > #content-analysis-local-copy-admin-message {
+    gap: var(--space-xxsmall);
+
+    > #content-analysis-local-copy-admin-message-text {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+
   > #content-analysis-local-copy-buttons {
     margin-top: var(--space-small);
     gap: var(--space-small);
