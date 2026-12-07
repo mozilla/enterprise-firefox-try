@@ -1,0 +1,19 @@
+{
+    "parameters": {
+        "base_rev": "27caaecece2f8d6c7b3e2a98ce810aee910aca1e",
+        "optimize_target_tasks": false,
+        "try_task_config": {
+            "env": {
+                "TRY_SELECTOR": "fuzzy"
+            },
+            "tasks": [
+                "startup-test-linux64-aarch64-enterprise",
+                "startup-test-linux64-enterprise",
+                "startup-test-macosx64-enterprise",
+                "startup-test-win64-aarch64-enterprise",
+                "startup-test-win64-enterprise"
+            ]
+        }
+    },
+    "version": 2
+}
