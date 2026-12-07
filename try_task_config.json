@@ -1,0 +1,17 @@
+{
+    "parameters": {
+        "base_rev": "d7da03cc55bd54182d140a0004ddbbe7f6a699cd",
+        "optimize_target_tasks": false,
+        "try_task_config": {
+            "env": {
+                "TRY_SELECTOR": "fuzzy"
+            },
+            "tasks": [
+                "test-linux2404-64-enterprise/opt-enterprise-end2end-current",
+                "test-linux2404-64-enterprise/opt-enterprise-end2end-main",
+                "test-linux2404-64-enterprise/opt-enterprise-end2end-minimal"
+            ]
+        }
+    },
+    "version": 2
+}
