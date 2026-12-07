@@ -566,6 +566,11 @@ bool nsBaseClipboard::IsKeepingCopy() {
   return GetKeptCopyIfValid(kGlobalClipboard);
 }
 
+bool nsBaseClipboard::IsKeepingCopyOf(nsITransferable* aTransferable) {
+  PendingCopy* keptCopy = GetKeptCopyIfValid(kGlobalClipboard);
+  return keptCopy && keptCopy->mTransferable == aTransferable;
+}
+
 already_AddRefed<nsIContentAnalysisLocalCopyInfo>
 nsBaseClipboard::GetKeptCopyInfo() {
   // This drops the kept data if the native clipboard has changed since.
@@ -758,11 +763,11 @@ nsresult nsBaseClipboard::SetDataImpl(
   // Ask Content Analysis whether web content is permitted to copy this data.
   // The check is asynchronous on this (the parent's main) thread, as the agent
   // may be slow, so the clipboard is left as it was until the verdict arrives.
-  // Whether the copying page waits for the verdict is nsClipboardProxy's
-  // decision: it either blocks in a sync IPC call that
-  // ClipboardContentAnalysisParent only answers once aCompletion has run, or
-  // (with keep_blocked_data_for_same_site_and_tab) returns at once and relies
-  // on the copy being kept in the clipboard cache below.
+  // Copies from content processes arrive through a sync IPC call to
+  // ClipboardContentAnalysisParent. It answers once aCompletion has run, or,
+  // with keep_blocked_data_for_same_site_and_tab, as soon as this has kept the
+  // copy in the clipboard cache below, so the page need not wait for the
+  // verdict.
   if (aCheckContentAnalysis &&
       NeedsCopyContentAnalysis(aTransferable, aWhichClipboard,
                                aWindowContext)) {

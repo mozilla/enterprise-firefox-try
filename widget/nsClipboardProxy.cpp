@@ -54,18 +54,15 @@ nsClipboardProxy::SetData(nsITransferable* aTransferable,
   // wouldn't analyze anyway don't pay for a sync round trip.
   //
   // When the parent keeps the copied data for same-page paste while the
-  // verdict is pending, the page does not need to wait, since a paste back
-  // into the same page can still get the data.
-  bool keepsPendingCopies = false;
-#ifdef MOZ_ENTERPRISE
-  keepsPendingCopies = mozilla::StaticPrefs::
-      browser_contentanalysis_interception_point_clipboard_copy_keep_blocked_data_for_same_site_and_tab();
-#endif
+  // verdict is pending, it answers as soon as the copy is kept, since a paste
+  // back into the same page can already get the data. The write still has to
+  // go through PClipboardContentAnalysis: reads go through it while content
+  // analysis is active, so a write sent through PContent could be overtaken by
+  // a paste that follows it.
   if (MOZ_UNLIKELY(nsIContentAnalysis::MightBeActive()) &&
       aWhichClipboard == nsIClipboard::kGlobalClipboard && aWindowContext &&
       mozilla::StaticPrefs::
-          browser_contentanalysis_interception_point_clipboard_copy_enabled() &&
-      !keepsPendingCopies) {
+          browser_contentanalysis_interception_point_clipboard_copy_enabled()) {
     if (aWindowContext->IsDiscarded()) {
       return NS_ERROR_NOT_AVAILABLE;
     }

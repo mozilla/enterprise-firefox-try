@@ -65,6 +65,46 @@ add_task(async function testSameSitePasteStillSubjectToPasteCheck() {
   });
 });
 
+// A read right after the copy, with no trip back to the parent in between,
+// gets the copy: the read goes through PClipboardContentAnalysis, so the copy
+// has to as well or the read can overtake it and get the previous contents.
+add_task(async function testReadRightAfterCopyGetsTheCopy() {
+  await withCopyEnabled([], async () => {
+    let tab = await openCopyTestPage();
+    let browser = tab.linkedBrowser;
+
+    for (let i = 0; i < 5; ++i) {
+      setClipboardText(PREVIOUS_CLIPBOARD_TEXT);
+      mockCA.setupForTest(/* shouldAllowRequest */ true);
+      let { copied, read } = await SpecialPowers.spawn(browser, [], () => {
+        content.wrappedJSObject.selectCopySource();
+        let copiedResult = content.document.execCommand("copy");
+        let trans = Cc["@mozilla.org/widget/transferable;1"].createInstance(
+          Ci.nsITransferable
+        );
+        trans.init(null);
+        trans.addDataFlavor("text/plain");
+        Services.clipboard.getData(
+          trans,
+          Ci.nsIClipboard.kGlobalClipboard,
+          content.browsingContext.currentWindowContext
+        );
+        let data = {};
+        trans.getTransferData("text/plain", data);
+        return {
+          copied: copiedResult,
+          read: data.value.QueryInterface(Ci.nsISupportsString).data,
+        };
+      });
+      ok(copied, `copy ${i} succeeded`);
+      is(read, COPIED_PLAIN_TEXT, `read ${i} right after the copy gets it`);
+      await waitForClipboardText(COPIED_PLAIN_TEXT);
+    }
+
+    BrowserTestUtils.removeTab(tab);
+  });
+});
+
 // navigator.clipboard.readText() goes through the async snapshot path.
 add_task(async function testSameSiteReadTextRestoresBlockedCopy() {
   await withCopyEnabled([], async () => {

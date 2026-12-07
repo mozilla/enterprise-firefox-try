@@ -131,6 +131,10 @@ class nsBaseClipboard : public nsIClipboard {
   // Whether the global clipboard cache is keeping a copy for a copying page.
   bool IsKeepingCopy();
 
+  // Whether the global clipboard cache is keeping aTransferable for the page
+  // that copied it.
+  bool IsKeepingCopyOf(nsITransferable* aTransferable);
+
   // The inner window id of the window the cached data that
   // aRequestingWindowContext would read came from, if the cache is valid and
   // we know it.
