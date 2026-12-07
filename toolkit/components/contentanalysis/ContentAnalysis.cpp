@@ -1874,11 +1874,10 @@ static Result<bool, nsresult> AddRequestsFromDataTransferIfAny(
       file->GetMozFullPathInternal(filePath, error);
       NS_ENSURE_TRUE(!error.Failed(), Err(error.StealNSResult()));
 
-      AddCARForUpload(std::move(filePath),
-                      nsIContentAnalysisRequest::Reason::eDragAndDrop, aUri,
-                      aWindowGlobal, aSourceWindowGlobal,
-                      nsCString(userActionId),
-                      /* aClipboardCopyKeptLocally */ false, aNewRequests);
+      AddCARForUpload(
+          std::move(filePath), nsIContentAnalysisRequest::Reason::eDragAndDrop,
+          aUri, aWindowGlobal, aSourceWindowGlobal, nsCString(userActionId),
+          /* aClipboardCopyKeptLocally */ false, aNewRequests);
     }
   }
   return true;
