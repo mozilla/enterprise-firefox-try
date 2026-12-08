@@ -19,6 +19,7 @@ from mozbuild.artifacts import (
     AndroidArtifactJob,
     ArtifactJob,
     Artifacts,
+    EnterpriseJobConfiguration,
     GeckoJobConfiguration,
     LinuxArtifactJob,
     MacArtifactJob,
@@ -456,6 +457,20 @@ class TestArtifactBuildJob(TestCase):
             )
         client.return_value.findTask.assert_any_call(
             "gecko.v2.mozilla-central.revision.REV.firefox.linux64-gcc-opt"
+        )
+
+    @mock.patch.dict(os.environ, {"MOZ_ARTIFACT_ALLOW_NON_SHIPPABLE": "1"})
+    @mock.patch("mozbuild.artifacts.get_taskcluster_client")
+    def test_enterprise_opt_job_uses_plain_index(self, client):
+        client.return_value.findTask.return_value = {"taskId": "FOUND"}
+        tree = "enterprise-firefox.branch.enterprise-main"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            taskId, _ = TaskCache(tmpdir, skip_cache=True).artifacts(
+                tree, "linux64-enterprise-opt", EnterpriseJobConfiguration, "REV"
+            )
+        self.assertEqual(taskId, "FOUND")
+        client.return_value.findTask.assert_called_once_with(
+            f"enterprise.v2.{tree}.revision.REV.firefox.linux64-enterprise-opt"
         )
 
     @mock.patch("mozbuild.artifacts.get_taskcluster_client")
