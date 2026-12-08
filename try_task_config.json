@@ -1,0 +1,18 @@
+{
+    "parameters": {
+        "base_rev": "d1d100c7cb457923a21724bfc30ea173a99a97c0",
+        "optimize_target_tasks": false,
+        "try_task_config": {
+            "disable-pgo": true,
+            "env": {
+                "MOZHARNESS_TEST_PATHS": "{\"xpcshell\": [\"toolkit/components/backgroundtasks/tests/xpcshell\"]}",
+                "TRY_SELECTOR": "fuzzy"
+            },
+            "tasks": [
+                "test-linux2404-64-enterprise/opt-xpcshell-*"
+            ],
+            "use-artifact-builds": true
+        }
+    },
+    "version": 2
+}
