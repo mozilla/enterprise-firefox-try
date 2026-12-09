@@ -1,0 +1,19 @@
+{
+    "parameters": {
+        "base_rev": "d60e303817b26c898bb9e821dc4e07c9ef7e957d",
+        "optimize_target_tasks": false,
+        "try_task_config": {
+            "env": {
+                "MOZHARNESS_TEST_PATHS": "{\"xpcshell\": [\"toolkit/components/cleardata/tests/unit\"]}",
+                "TRY_SELECTOR": "fuzzy"
+            },
+            "rebuild": 3,
+            "tasks": [
+                "test-linux2404-64-enterprise/opt-xpcshell-*",
+                "test-macosx1500-aarch64-enterprise/opt-xpcshell-*",
+                "test-windows11-64-25h2-enterprise/opt-xpcshell-*"
+            ]
+        }
+    },
+    "version": 2
+}
