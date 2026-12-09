@@ -1,0 +1,12 @@
+{
+    "parameters": {
+        "base_rev": "cc54d59b813c02032aaba7fde7a8e4390c16b4cd",
+        "optimize_target_tasks": false,
+        "try_task_config": {
+            "tasks": [
+                "comm-decision"
+            ]
+        }
+    },
+    "version": 2
+}
