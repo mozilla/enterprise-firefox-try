@@ -17,7 +17,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 ChromeUtils.defineLazyGetter(lazy, "logConsole", () =>
   console.createInstance({
-    logModule: "IPPEnterpriseTelemetry",
+    logModule: "Enterprise.IPPEnterpriseTelemetry",
     maxLogLevelPref: "enterprise.log_level",
   })
 );
