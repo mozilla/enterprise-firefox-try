@@ -1090,12 +1090,17 @@
 
 # Whether to encrypt HTTP disk cache data at rest. The key is a data encryption
 # key held by the profile keystore (security/lockstore); the decrypted cache
-# content only ever lives in memory. Off by default; takes effect on restart.
+# content only ever lives in memory. On by default in enterprise builds only;
+# takes effect on restart.
 # Read via CacheCrypto::IsEnabled(), which caches the value on first use so it
 # is stable for the session.
 - name: browser.cache.disk.encryption.enabled
   type: RelaxedAtomicBool
+#if defined(MOZ_ENTERPRISE) && !defined(MOZ_THUNDERBIRD)
+  value: true
+#else
   value: false
+#endif
   mirror: always
 
 # Minimum number of unwritten changes before the disk cache index is written
