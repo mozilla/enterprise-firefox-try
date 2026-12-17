@@ -25,7 +25,7 @@ add_task(async function test_migrated_state_has_show_reason() {
 
   await SessionMigration.migrate(fromPath, toPath);
 
-  let state = await IOUtils.readJSON(toPath, { decompress: true });
+  let state = await IOUtils.readJSON(toPath, sessionStoreReadOptions());
   let { formdata } = state.windows[0].tabs[0];
   Assert.equal(formdata.url, "about:welcomeback");
   Assert.equal(
