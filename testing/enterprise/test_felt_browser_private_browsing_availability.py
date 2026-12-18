@@ -12,14 +12,39 @@ from felt_browser_starts import FeltStartsBrowser
 
 
 class BrowserPrivateBrowsingAvailability(FeltStartsBrowser):
+    def get_cookie_values(self, private):
+        self._child_driver.set_context("chrome")
+        try:
+            return self._child_driver.execute_script(
+                """
+                const attrs = arguments[0] ? { privateBrowsingId: 1 } : {};
+                return Services.cookies
+                  .getCookiesFromHost("localhost", attrs)
+                  .map(c => [c.name, c.value]);
+                """,
+                script_args=(private,),
+            )
+        finally:
+            self._child_driver.set_context("content")
+
     def run_private_browsing_availability(self, policy_value, expect_autostart):
         self.policy_private_browsing_availability.value = policy_value
         self.run_felt_base()
-        self.run_felt_browser_started()
+        self.connect_child_browser()
 
         autostart = self.get_pref_child("browser.privatebrowsing.autostart", "Bool")
         assert autostart == expect_autostart, (
             f"Expected autostart {expect_autostart} with policy {policy_value}, got {autostart}"
+        )
+
+        expected = [self.cookie_name.value, self.cookie_value.value]
+        in_private = expected in self.get_cookie_values(True)
+        in_normal = expected in self.get_cookie_values(False)
+        assert in_private == expect_autostart, (
+            f"Cookie in private jar: {in_private}, expected {expect_autostart}"
+        )
+        assert in_normal != expect_autostart, (
+            f"Cookie in non-private jar: {in_normal}, expected {not expect_autostart}"
         )
 
     def test_private_browsing_available(self):
