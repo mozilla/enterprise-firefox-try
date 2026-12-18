@@ -1,0 +1,30 @@
+{
+    "parameters": {
+        "base_rev": "4176a9c9c73023952e488b7fabed32f1ca76d05a",
+        "optimize_target_tasks": false,
+        "try_task_config": {
+            "env": {
+                "TRY_SELECTOR": "fuzzy"
+            },
+            "tasks": [
+                "test-linux2404-64-enterprise/opt-cppunittest-1proc",
+                "test-linux2404-64-enterprise/opt-enterprise-end2end-current",
+                "test-linux2404-64-enterprise/opt-enterprise-end2end-main",
+                "test-linux2404-64-enterprise/opt-enterprise-end2end-minimal",
+                "test-linux2404-64-enterprise/opt-firefox-ui-functional",
+                "test-linux2404-64-enterprise/opt-gtest-1proc",
+                "test-linux2404-64-enterprise/opt-marionette-enterprise-*",
+                "test-linux2404-64-enterprise/opt-marionette-integration",
+                "test-linux2404-64-enterprise/opt-marionette-unittest",
+                "test-linux2404-64-enterprise/opt-mochitest-browser-a11y",
+                "test-linux2404-64-enterprise/opt-mochitest-browser-media",
+                "test-linux2404-64-enterprise/opt-mochitest-browser-translations",
+                "test-linux2404-64-enterprise/opt-mochitest-chrome-1proc-*",
+                "test-linux2404-64-enterprise/opt-mochitest-plain-*",
+                "test-linux2404-64-enterprise/opt-telemetry-tests-client",
+                "test-linux2404-64-enterprise/opt-xpcshell-*"
+            ]
+        }
+    },
+    "version": 2
+}
