@@ -9,6 +9,7 @@
  * about account state changes.
  */
 
+import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 
 import {
@@ -1516,6 +1517,10 @@ var singleton;
 // things) and allowing multiple channels would cause such notifications to be
 // sent multiple times.
 export var EnsureFxAccountsWebChannel = () => {
+  // Enterprise auth goes through FELT, so no web page needs this channel.
+  if (AppConstants.MOZ_ENTERPRISE) {
+    return;
+  }
   let contentUri = Services.urlFormatter.formatURLPref(
     "identity.fxaccounts.remote.root"
   );
