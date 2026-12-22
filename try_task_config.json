@@ -1,0 +1,15 @@
+{
+    "parameters": {
+        "base_rev": "b015daf0742326a431c3ce7ae3cb463722c111de",
+        "optimize_target_tasks": false,
+        "try_task_config": {
+            "env": {
+                "TRY_SELECTOR": "fuzzy"
+            },
+            "tasks": [
+                "source-test-mozlint-l10n-upstream-first"
+            ]
+        }
+    },
+    "version": 2
+}
