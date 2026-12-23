@@ -1,0 +1,18 @@
+{
+    "parameters": {
+        "base_rev": "b015daf0742326a431c3ce7ae3cb463722c111de",
+        "optimize_target_tasks": false,
+        "try_task_config": {
+            "env": {
+                "TRY_SELECTOR": "fuzzy"
+            },
+            "tasks": [
+                "source-test-mozlint-enterprise-l10n",
+                "source-test-python-mozlint-linux2404-64/opt",
+                "source-test-python-mozlint-macosx1470-64/opt",
+                "source-test-python-mozlint-windows11-64/opt"
+            ]
+        }
+    },
+    "version": 2
+}
